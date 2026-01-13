@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ROHAN Home Decor Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:#f8f4ef;
+color:#333;
+}
+
+/* HEADER */
+header{
+background:linear-gradient(135deg,#b58b63,#e6c9a8);
+padding:40px;
+text-align:center;
+color:#fff;
+animation:fadeDown 1s ease;
+}
+
+header h1{font-size:38px;margin:0}
+header p{opacity:.9}
+
+/* CART */
+.cart{
+position:fixed;
+top:20px;
+right:20px;
+background:#333;
+color:#fff;
+padding:12px 20px;
+border-radius:30px;
+cursor:pointer;
+z-index:1000;
+}
+
+/* PRODUCTS */
+.products{
+padding:50px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:30px;
+}
+
+.card{
+background:#fff;
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 10px 30px rgba(0,0,0,.15);
+transition:.5s;
+animation:fadeUp .8s ease;
+}
+
+.card:hover{
+transform:translateY(-12px) scale(1.02);
+}
+
+.card img{
+width:100%;
+height:200px;
+object-fit:cover;
+}
+
+.card-body{
+padding:18px;
+}
+
+.card-body h3{margin:0}
+.card-body p{font-size:14px;opacity:.8}
+
+.price{
+font-size:18px;
+font-weight:bold;
+margin:10px 0;
+color:#b58b63;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.add{
+background:#333;
+color:#fff;
+margin-bottom:8px;
+}
+
+.buy{
+background:#b58b63;
+color:#fff;
+}
+
+/* MODAL */
+.modal{
+position:fixed;
+top:0;left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.75);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:2000;
+}
+
+.box{
+background:#fff;
+padding:25px;
+border-radius:15px;
+width:330px;
+text-align:center;
+animation:zoom .5s ease;
+}
+
+.box input,textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.box img{
+width:200px;
+margin:15px auto;
+display:block;
+}
+
+.close{
+background:#333;
+color:#fff;
+margin-top:10px;
+}
+
+/* FOOTER */
+footer{
+text-align:center;
+padding:20px;
+background:#333;
+color:#fff;
+opacity:.9;
+}
+
+/* ANIMATIONS */
+@keyframes fadeDown{
+from{opacity:0;transform:translateY(-30px)}
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeUp{
+from{opacity:0;transform:translateY(40px)}
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes zoom{
+from{transform:scale(.7);opacity:0}
+to{transform:scale(1);opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>SOURASISH HOME DECOR</h1>
+<p>Luxury & Elegant Interior Collection</p>
+</header>
+
+<div class="cart" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</div>
+
+<section class="products" id="products"></section>
+
+<!-- CART MODAL -->
+<div class="modal" id="cartModal">
+<div class="box">
+<h3>Your Cart</h3>
+<p id="cartText"></p>
+<button class="buy" onclick="openAddress()">Checkout</button>
+<button class="close" onclick="closeAll()">Close</button>
+</div>
+</div>
+
+<!-- ADDRESS -->
+<div class="modal" id="addressModal">
+<div class="box">
+<h3>Delivery Details</h3>
+<input id="name" placeholder="Full Name">
+<input id="mobile" placeholder="Mobile Number">
+<textarea id="address" placeholder="Full Address"></textarea>
+<button class="buy" onclick="openPayment()">Continue</button>
+<button class="close" onclick="closeAll()">Cancel</button>
+</div>
+</div>
+
+<!-- PAYMENT -->
+<div class="modal" id="paymentModal">
+<div class="box">
+<h3>Scan & Pay</h3>
+<img src="image/sqr.png">
+<p>UPI / Bank Transfer</p>
+<button class="buy" onclick="paymentSuccess()">Payment Done</button>
+</div>
+</div>
+
+<footer>© 2025 Sourasish Home Decor Store</footer>
+
+<script>
+const items=[
+["Luxury Cushion","image/cushion.jpg"],
+["Abstract Wall Art","image/wallart.jpg"],
+["Decorative Lights","image/lights.jpg"],
+["Designer Curtains","image/curtain.jpg"],
+["Ceramic Flower Vase","image/vase.jpg"],
+["Vintage Wall Clock","image/clock.jpg"],
+["Decor Mirror","image/mirror.jpg"],
+["Indoor Plant Pot","image/plant.jpg"],
+["Table Lamp","image/lamp.jpg"],
+["Premium Area Rug","image/rug.jpg"]
+];
+
+let cart=0;
+const products=document.getElementById("products");
+
+items.forEach(i=>{
+products.innerHTML+=`
+<div class="card">
+<img src="${i[1]}">
+<div class="card-body">
+<h3>${i[0]}</h3>
+<p>Premium home decor item to elevate your space.</p>
+<div class="price">₹${Math.floor(Math.random()*5000+1500)}</div>
+<button class="add" onclick="addCart()">Add to Cart</button>
+<button class="buy" onclick="openAddress()">Buy Now</button>
+</div>
+</div>`;
+});
+
+function addCart(){
+cart++;
+count.innerText=cart;
+}
+
+function openCart(){
+cartModal.style.display="flex";
+cartText.innerText="Total Items: "+cart;
+}
+
+function openAddress(){closeAll();addressModal.style.display="flex";}
+function openPayment(){
+if(!mobile.value||!address.value){alert("Fill all details");return;}
+closeAll();paymentModal.style.display="flex";
+}
+function paymentSuccess(){
+alert("Order Confirmed Successfully!");
+cart=0;count.innerText=0;closeAll();
+}
+function closeAll(){
+document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+}
+</script>
+
+</body>
+</html>
